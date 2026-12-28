@@ -1,25 +1,60 @@
-const myLibrary = []
+class Book {
+    constructor(title, author, pages, read) {
+        this.title = title
+        this.author = author
+        this.pages = pages
+        this.read = read
+        this.id = crypto.randomUUID()
+    }
 
-function Book(title, author, pages, read) {
-    this.title = title
-    this.author = author
-    this.pages = pages
-    this.read = read
-    this.id = crypto.randomUUID()
+    readStatus() {
+        // Change read status
+        this.read = !this.read
+    }
 }
 
-function addBooktoLibrary(title, author, pages, read) {
-    //take arguments, create book from arguments, store new book object into array.
-    //all books have unique id: crypto.randomUUID()
-    const newBook = new Book(title, author, pages, read)
-    myLibrary.push(newBook)
+class Library {
+    constructor() {
+        this.books = []
+    }
+
+    addBooktoLibrary(title, author, pages, read) {
+        //take arguments, create book from arguments, store new book object into array.
+        //all books have unique id: crypto.randomUUID()
+        const newBook = new Book(title, author, pages, read)
+        this.books.push(newBook)
+    }
+
+
+    bookRead(event) {
+        if (!event.target.classList.contains("read-btn")) return
+        const bookId = event.target.dataset.id
+        const book = this.books.find((book) => book.id === bookId)
+        if (book) {
+            book.readStatus()
+            displayBook()
+        }
+    }
+
+    removeBookfromLibrary(event) {
+        if (!event.target.classList.contains("delete-btn")) return
+        const bookId = event.target.dataset.id
+        const index = this.books.findIndex((book) => book.id === bookId)
+
+        if (index !== -1) {
+            this.books.splice(index, 1)
+        }
+
+        displayBook()
+    }
 }
 
+const myLibrary = new Library()
 function displayBook() {
     const bookContainer = document.querySelector("#book-container")
     bookContainer.innerHTML = ""
 
-    for (let book of myLibrary) {
+    for (let book of myLibrary.books) {
         const bookCard = document.createElement('li')
         bookCard.classList.add("book-card")
 
@@ -47,33 +82,6 @@ function displayBook() {
     }
 }
 
-function removeBookfromLibrary(event) {
-    if (!event.target.classList.contains("delete-btn")) return
-    const bookId = event.target.dataset.id
-    const index = myLibrary.findIndex((book) => book.id === bookId)
-
-    if (index !== -1) {
-        myLibrary.splice(index, 1)
-    }
-
-    displayBook()
-}
-
-function bookRead(event) {
-    if (!event.target.classList.contains("read-btn")) return
-    const bookId = event.target.dataset.id
-    const book = myLibrary.find((book) => book.id === bookId)
-    if (book) {
-        book.readStatus()
-        displayBook()
-    }
-
-}
-
-Book.prototype.readStatus = function() {
-    // Change read status
-    this.read = !this.read
-}
 
 const bookshelf = document.querySelector("#book-container")
 const modal = document.querySelector('.modal')
@@ -101,7 +109,7 @@ function addBook() {
     const pages = document.querySelector("#pages").value
     const read = document.querySelector("#read").checked
 
-    addBooktoLibrary(title, author, pages, read)
+    myLibrary.addBooktoLibrary(title, author, pages, read)
     displayBook()
 
     closeModal()
@@ -110,14 +118,14 @@ function addBook() {
 bookForm.addEventListener('submit', addBook)
 openModalBtn.addEventListener('click', openModal)
 closeModalBtn.addEventListener('click', closeModal)
-bookshelf.addEventListener('click', removeBookfromLibrary)
-bookshelf.addEventListener('click', bookRead)
+bookshelf.addEventListener('click', (event) => myLibrary.removeBookfromLibrary(event))
+bookshelf.addEventListener('click', (event) => myLibrary.bookRead(event))
 
-addBooktoLibrary("Dune", "Frank Herbert", 412, true)
-addBooktoLibrary("The Hobbit", "J.R.R. Tolkien", 295, false)
-addBooktoLibrary("1984", "George Orwell", 328, false)
-addBooktoLibrary("Project Hail Mary", "Andy Weir", 476, true)
-addBooktoLibrary("Atomic Habits", "James Clear", 320, true)
+myLibrary.addBooktoLibrary("Dune", "Frank Herbert", 412, true)
+myLibrary.addBooktoLibrary("The Hobbit", "J.R.R. Tolkien", 295, false)
+myLibrary.addBooktoLibrary("1984", "George Orwell", 328, false)
+myLibrary.addBooktoLibrary("Project Hail Mary", "Andy Weir", 476, true)
+myLibrary.addBooktoLibrary("Atomic Habits", "James Clear", 320, true)
 
 displayBook()
 
